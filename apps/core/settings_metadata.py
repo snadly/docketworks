@@ -265,7 +265,9 @@ def get_registered_section(field: ModelField) -> RegistrySectionKey:
     return section_key
 
 
-def get_ui_type_for_field(field: ModelField) -> SettingsFieldType:
+def get_ui_type_for_field[SetValue, GetValue](
+    field: models.Field[SetValue, GetValue],
+) -> SettingsFieldType:
     """Return the supported frontend widget for a concrete model field."""
     if field.name == "xero_sales_branding_theme_id":
         return "xero_branding_theme"

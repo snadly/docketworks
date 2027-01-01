@@ -7,6 +7,11 @@ set -euo pipefail
 # shellcheck source=certbot-dreamhost-api.sh
 source "$(dirname "$0")/certbot-dreamhost-api.sh"
 
+if ! find_zone; then
+    echo "WARNING: TXT record left in place (non-fatal)."
+    exit 0
+fi
+
 echo "Removing DNS TXT record: $RECORD_NAME in $ZONE = $CERTBOT_VALIDATION"
 
 dreamhost DELETE "$ZONE" \

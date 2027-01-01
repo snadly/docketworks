@@ -34,21 +34,25 @@ dreamhost() {
     REPLY_BODY="${reply%$'\n'*}"
 }
 
-# The zone is the nearest parent of CERTBOT_DOMAIN that DreamHost hosts:
-# docketworks.site for the wildcard, morrissheetmetal.co.nz for office.
-# RECORD_NAME is the challenge name relative to it.
-ZONE="$CERTBOT_DOMAIN"
-while true; do
-    dreamhost GET "$ZONE?name=@&type=NS"
-    if [[ "$REPLY_STATUS" == 2?? ]]; then
-        break
-    fi
-    if [[ "$REPLY_STATUS" != 404 || "$ZONE" != *.*.* ]]; then
-        echo "ERROR: DreamHost zone lookup for $CERTBOT_DOMAIN failed at $ZONE (HTTP $REPLY_STATUS)."
-        echo "Response: $REPLY_BODY"
-        exit 1
-    fi
-    ZONE="${ZONE#*.}"
-done
-RECORD_NAME="_acme-challenge.${CERTBOT_DOMAIN}"
-RECORD_NAME="${RECORD_NAME%."$ZONE"}"
+# find_zone sets ZONE, the nearest parent of CERTBOT_DOMAIN that DreamHost
+# hosts (docketworks.site for the wildcard, morrissheetmetal.co.nz for
+# office), and RECORD_NAME, the challenge name relative to it. It returns 1
+# after printing DreamHost's answer when the lookup fails; each hook decides
+# whether that is fatal.
+find_zone() {
+    ZONE="$CERTBOT_DOMAIN"
+    while true; do
+        dreamhost GET "$ZONE?name=@&type=NS"
+        if [[ "$REPLY_STATUS" == 2?? ]]; then
+            break
+        fi
+        if [[ "$REPLY_STATUS" != 404 || "$ZONE" != *.*.* ]]; then
+            echo "DreamHost zone lookup for $CERTBOT_DOMAIN failed at $ZONE (HTTP $REPLY_STATUS)."
+            echo "Response: $REPLY_BODY"
+            return 1
+        fi
+        ZONE="${ZONE#*.}"
+    done
+    RECORD_NAME="_acme-challenge.${CERTBOT_DOMAIN}"
+    RECORD_NAME="${RECORD_NAME%."$ZONE"}"
+}

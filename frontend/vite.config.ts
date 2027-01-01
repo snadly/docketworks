@@ -20,7 +20,7 @@ const backendProxy = {
 // prod-artifact builds where the frontend is built without the backend .env
 // alongside. allowedHosts is server-side config, never baked into the bundle.
 function readBackendAppDomain(): string {
-  const backendEnvPath = path.resolve(__dirname, '..', '.env')
+  const backendEnvPath = path.resolve(import.meta.dirname, '..', '.env')
   if (!fs.existsSync(backendEnvPath)) {
     return ''
   }

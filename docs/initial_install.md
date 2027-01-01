@@ -22,7 +22,7 @@ One-off dev-machine setup. These steps persist across restores.
 ## Clone and install
 
 ```bash
-git clone https://github.com/corrin/docketworks.git
+git clone https://github.com/snadly/docketworks.git
 cd docketworks
 uv sync                       # creates .venv and installs backend + dev deps
 pre-commit install

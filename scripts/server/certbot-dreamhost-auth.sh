@@ -23,7 +23,7 @@ echo "Adding DNS TXT record: $RECORD = $CERTBOT_VALIDATION"
 
 RESPONSE=$(curl -s "https://api.dreamhost.com/?key=${API_KEY}&cmd=dns-add_record&record=${RECORD}&type=TXT&value=${CERTBOT_VALIDATION}")
 
-if echo "$RESPONSE" | grep -q "success"; then
+if grep -q "success" <<< "$RESPONSE"; then
     echo "TXT record added successfully."
 else
     echo "ERROR: Failed to add TXT record."

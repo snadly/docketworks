@@ -87,9 +87,10 @@ export async function runEventStream<TEvent>({
     // the response body while a consumer pulls, and every event has already
     // been delivered through onSseEvent. One connection at a time by
     // construction, so there is no set of promises to run in parallel.
+    const events = stream[Symbol.asyncIterator]()
     // oxlint-disable-next-line no-await-in-loop
-    for await (const delivered of stream) {
-      void delivered
+    while (!(await events.next()).done) {
+      // nothing to do: delivery happened in onSseEvent
     }
 
     if (signal.aborted) break

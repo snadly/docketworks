@@ -8,7 +8,7 @@ INSTANCES_DIR="$BASE_DIR/instances"
 CONFIG_DIR="$BASE_DIR/config"
 LOCAL_REPO="$BASE_DIR/repo"
 RELEASES_DIR="$BASE_DIR/releases"
-REMOTE_REPO_URL="https://github.com/corrin/docketworks.git"
+REMOTE_REPO_URL="https://github.com/snadly/docketworks.git"
 RCLONE_CONFIG_DIR="$CONFIG_DIR/rclone"
 # One directory per rehearsal run, and the marker naming the
 # throwaway instance a rehearsal is allowed to destroy without asking.

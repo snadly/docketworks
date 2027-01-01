@@ -88,7 +88,7 @@ cleanup() {
     kept="$ROOT/logs/e2e-failures/$(date +%Y-%m-%dT%H%M%S)"
     for dir in "$FRONTEND"/test-results/*/; do
       if compgen -G "$dir/test-failed-*.png" >/dev/null; then
-        mkdir -p "$kept" && cp -r "$dir" "$kept/"
+        mkdir -p "$kept" && cp -R "$dir" "$kept/"
       fi
     done
     [[ -d "$kept" ]] && echo "Failed tests' traces kept in $kept" >&2

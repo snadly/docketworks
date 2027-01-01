@@ -49,16 +49,20 @@ echo
 # log what the sweep ran on, so every runtime is checked against the newest stable release and
 # the run stops on an older one rather than logging it (CI: setup-node `latest`; by hand:
 # `nvm install node`).
-newest_node=$(curl -fsS https://nodejs.org/dist/index.json | python3 -c 'import json, sys; print(json.load(sys.stdin)[0]["version"])')
+newest_node=$(curl -fsS https://nodejs.org/dist/index.json | python3 -c 'import json, re, sys
+print(next(row["version"] for row in json.load(sys.stdin)
+           if re.fullmatch(r"v\d+\.\d+\.\d+", row["version"])))')
 if [[ "$(node --version)" != "$newest_node" ]]; then
     echo "ERROR: the sweep runs on Node $newest_node; this shell has $(node --version)." >&2
     exit 1
 fi
+# ADR 0033 — deliberately deferring Python 3.15 (2026-12-20): LiteLLM requires
+# fastuuid 0.14.0, whose PyO3 build rejects Python 3.15.
 newest_python=$(uv python list --only-downloads --output-format json | python3 -c '
 import json, re, sys
 stable = [p["version"] for p in json.load(sys.stdin)
           if p["implementation"] == "cpython" and p["variant"] == "default"
-          and re.fullmatch(r"\d+\.\d+\.\d+", p["version"])]
+          and re.fullmatch(r"3\.14\.\d+", p["version"])]
 print(max(stable, key=lambda v: tuple(map(int, v.split(".")))))')
 python_minor=${newest_python%.*}
 before_runtimes=$(printf 'node %s\npython %s\n' "$(cat frontend/.nvmrc)" "$(cat .python-version)")

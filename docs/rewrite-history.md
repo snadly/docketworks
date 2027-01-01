@@ -1566,7 +1566,7 @@ targeted regression tests, including refusal to rewind populated chat storage.
 
 
 PR #144's full backend CI run subsequently passed, including pytest with the
-coverage gate, on commit `237829b` ([run 34052550512](https://github.com/corrin/docketworks/actions/runs/34052550512)).
+coverage gate, on commit `237829b` ([run 34052550512](https://github.com/snadly/docketworks/actions/runs/34052550512)).
 This closes the post-fix full-suite verification gap recorded above. Review also
 extended the chat error boundary to authentication and job lookup, with regression
 coverage for persisted failures and the normal missing-job refusal. The parity
@@ -2915,3 +2915,9 @@ Sweeping everyone (owner, 2026-10-27): "6.2s is ok." Twelve people take 6.2s,
 against 5.45s before #228; most of it is `full_clean` on each new line. The
 dev Xero tenant's "E2E Test" and "E2E Office" start on 2020-01-01, as the
 fixture does.
+
+## 2027-01-01 — Layers contracts count TYPE_CHECKING imports
+
+import-linter 2.18 refuses `exclude_type_checking_imports` on a layers contract, the
+option 2.13 ignored there. The option is gone: the layers gate refuses a TYPE_CHECKING-only
+import across layers, as it already did in practice.

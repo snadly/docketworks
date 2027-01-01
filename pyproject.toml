@@ -306,8 +306,7 @@ layers = [
     "(apps.core) : (apps.ai) : (apps.platform)",
 ]
 exhaustive = false
-exclude_type_checking_imports = true
-ignore_imports = [
+ignored_imports = [
     # Inherited v1 inversion: Job.save() resolves the default XeroPayItem
     # directly. Phase 4 (Xero port) inverts this through the provider registry;
     # do not add further entries here.

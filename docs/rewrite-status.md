@@ -636,10 +636,6 @@ never a second stream.
   values from stdin, for all three at once.
   [KAN-337](https://docketworks.atlassian.net/browse/KAN-337) is the same defect in the
   certbot DNS hooks — one ruling should cover both.
-- **Rule on `exclude_type_checking_imports`.** It sits inside the layers contract table in
-  `pyproject.toml`, where import-linter 2.13's `LayersContract` appears to ignore it — the
-  gate currently refuses even TYPE_CHECKING-only imports across layers (stricter than
-  configured, so no hole, but the config line claims a behaviour the gate does not deliver).
 - **Hours longer than an entry's time span are refused per write path, not per row.** The
   workshop endpoints refuse them; the cost-line grid can still raise `quantity` past the span.
   The fix is the same check in `CostLine.clean` for time lines, plus what the office grid

@@ -14,7 +14,7 @@ Non-blank lines of tracked source (`.py .ts .tsx .js .jsx .vue .sh .html .css .s
 
 | metric | count |
 |---|---:|
-| code | 130,244 (v1 172,577, -25%) |
+| code | 130,307 (v1 172,577, -24%) |
 | tests | 96,906 (v1 50,869, +91%) |
 | generated | 54,611 (v1 20,359, +168%) |
 

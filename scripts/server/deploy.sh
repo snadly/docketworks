@@ -289,6 +289,7 @@ done
 SERVER_SETUP_INPUTS=(
     "$SCRIPT_DIR/../../.python-version"
     "$SCRIPT_DIR/server-setup.sh"
+    "$SCRIPT_DIR/certbot-dreamhost-api.sh"
     "$SCRIPT_DIR/certbot-dreamhost-auth.sh"
     "$SCRIPT_DIR/certbot-dreamhost-cleanup.sh"
     "$SCRIPT_DIR/templates/logrotate-docketworks.conf"

@@ -137,7 +137,8 @@ The server provisioning suite ported wholesale into `scripts/server/`:
 `certbot-dreamhost-cleanup.sh` DNS-01 hooks, each under the same name. v2 adds
 `test_server_templates.sh` (which shellchecks the suite and renders every
 template, and has no v1 counterpart), `verify-instance.sh`, the fail2ban filters
-and jail, and the nginx rate-limit configuration.
+and jail, the nginx rate-limit configuration, and `certbot-dreamhost-api.sh`,
+which both hooks source for DreamHost's v1 API.
 
 | v1 asset | disposition | note |
 |---|---|---|

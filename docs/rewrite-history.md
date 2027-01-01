@@ -1566,7 +1566,7 @@ targeted regression tests, including refusal to rewind populated chat storage.
 
 
 PR #144's full backend CI run subsequently passed, including pytest with the
-coverage gate, on commit `237829b` ([run 34052550512](https://github.com/corrin/docketworks/actions/runs/34052550512)).
+coverage gate, on commit `237829b` ([run 34052550512](https://github.com/snadly/docketworks/actions/runs/34052550512)).
 This closes the post-fix full-suite verification gap recorded above. Review also
 extended the chat error boundary to authentication and job lookup, with regression
 coverage for persisted failures and the normal missing-job refusal. The parity

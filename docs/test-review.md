@@ -10,7 +10,7 @@ is not a reason to delete it.
 
 Metrics now run immediately after dependency installation, followed by status-table
 and schema checks; pytest runs last. No check was removed. The first branch run
-([37074896919](https://github.com/corrin/docketworks/actions/runs/37074896919))
+([37074896919](https://github.com/snadly/docketworks/actions/runs/37074896919))
 failed at metrics and stopped the backend job in 54 seconds, with pytest skipped.
 Generated reports are refreshed with the test changes.
 

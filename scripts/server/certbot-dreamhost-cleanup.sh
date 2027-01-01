@@ -22,7 +22,7 @@ echo "Removing DNS TXT record: $RECORD = $CERTBOT_VALIDATION"
 
 RESPONSE=$(curl -s "https://api.dreamhost.com/?key=${API_KEY}&cmd=dns-remove_record&record=${RECORD}&type=TXT&value=${CERTBOT_VALIDATION}")
 
-if echo "$RESPONSE" | grep -q "success"; then
+if grep -q "success" <<< "$RESPONSE"; then
     echo "TXT record removed successfully."
 else
     echo "WARNING: Failed to remove TXT record (non-fatal)."

@@ -236,7 +236,7 @@ log "  Configured: security pockets, auto-reboot 04:30 server-local (after the 0
 # --- Node.js (NodeSource), the major the last sweep tested ---
 
 NODE_MAJOR="$(node_major_from_nvmrc "$SCRIPT_DIR/../../frontend/.nvmrc")"
-if command -v node &>/dev/null && node --version | grep -q "^v$NODE_MAJOR\."; then
+if command -v node &>/dev/null && grep -q "^v$NODE_MAJOR\." <<< "$(node --version)"; then
     log "Node.js $NODE_MAJOR already installed, skipping."
 else
     log "Installing Node.js $NODE_MAJOR via NodeSource..."
@@ -248,7 +248,7 @@ log_version "npm" "$(npm --version)"
 
 # --- PostgreSQL ---
 
-if dpkg -l | grep -q "ii  postgresql "; then
+if grep -q "ii  postgresql " < <(dpkg -l); then
     log "PostgreSQL already installed, skipping."
 else
     log "Installing PostgreSQL..."
@@ -277,7 +277,7 @@ fi
 # The package supplies the redis-server binary that every instance's own
 # redis-<instance> unit runs (instance.sh). The stock service on
 # 6379 stays enabled for the frozen v1 demo, the only thing that uses it.
-if dpkg -l | grep -q "ii  redis-server "; then
+if grep -q "ii  redis-server " < <(dpkg -l); then
     log "Redis already installed, skipping."
 else
     log "Installing Redis..."
@@ -289,7 +289,7 @@ systemctl enable --now redis-server
 
 # --- Nginx ---
 
-if dpkg -l | grep -q "ii  nginx "; then
+if grep -q "ii  nginx " < <(dpkg -l); then
     log "Nginx already installed, skipping."
 else
     log "Installing Nginx..."

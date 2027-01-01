@@ -189,10 +189,9 @@ export const autoId = (page: Page, id: string) => page.locator(`[data-automation
  */
 export async function tracedStep<T>(
   title: string,
-  maxMs: number,
+  _maxMs: number,
   body: () => Promise<T>,
 ): Promise<T> {
-  void maxMs
   return await test.step(title, body)
 }
 

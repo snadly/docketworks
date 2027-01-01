@@ -351,7 +351,7 @@ if command -v fail2ban-regex >/dev/null; then
     SAMPLE="$(mktemp)"
     trap 'rm -f "$SAMPLE"' EXIT
     echo "203.0.113.9 - - $TS \"POST /api/accounts/token/ HTTP/1.1\" 401 $TAIL" > "$SAMPLE"
-    fail2ban-regex --print-no-missed "$SAMPLE" "$LOGIN_FILTER" | grep -q 'Matched: 1' \
+    grep -q 'Matched: 1' < <(fail2ban-regex --print-no-missed "$SAMPLE" "$LOGIN_FILTER") \
         || fail "fail2ban-regex: login filter did not match its sample"
 fi
 
@@ -514,9 +514,9 @@ RCLONE_OUT="$(
     fi
     write_instance_rclone_config "test-uat" "dw_test_uat" "folder123" "drive456" 2>&1
 )"
-echo "$RCLONE_OUT" | grep -q "UNEXPECTED_SUCCESS" \
+grep -q "UNEXPECTED_SUCCESS" <<< "$RCLONE_OUT" \
     && fail "rclone writer: accepted a config with no shared drive"
-echo "$RCLONE_OUT" | grep -q "BACKUP_GDRIVE_TEAM_DRIVE_ID" \
+grep -q "BACKUP_GDRIVE_TEAM_DRIVE_ID" <<< "$RCLONE_OUT" \
     || fail "rclone writer: refusal must name the missing value"
 RENDERED_RCLONE="$RCLONE_TMP/test-uat.conf"
 grep -q '^team_drive = drive456$' "$RENDERED_RCLONE" \
@@ -543,13 +543,13 @@ REHEARSE_OUT="$(
     source "$SCRIPT_DIR/instance.sh"
     declare -F destroy_instance do_destroy do_rehearse instance_state_exists >/dev/null \
         || echo "MISSING_FUNCTION"
-    declare -f do_destroy | grep -q 'read -r -p "Are you sure?' || echo "DESTROY_NO_PROMPT"
-    declare -f destroy_instance | grep -q 'read -r -p' && echo "DESTROY_WORK_PROMPTS"
-    declare -f rehearse_report | grep -q 'stop_instance' || echo "REPORT_LEAVES_UNITS_RUNNING"
+    grep -q 'read -r -p "Are you sure?' < <(declare -f do_destroy) || echo "DESTROY_NO_PROMPT"
+    grep -q 'read -r -p' < <(declare -f destroy_instance) && echo "DESTROY_WORK_PROMPTS"
+    grep -q 'stop_instance' < <(declare -f rehearse_report) || echo "REPORT_LEAVES_UNITS_RUNNING"
     declare -F do_stop do_start stop_instance >/dev/null || echo "MISSING_STOP_START"
-    declare -f stop_instance | grep -q 'disable --now' || echo "STOP_LEAVES_UNITS_ENABLED"
-    declare -f stop_instance | grep -q '\.dr-mode' || echo "STOP_WRITES_NO_MARKER"
-    declare -f do_start | grep -q 'rm -f.*\.dr-mode' || echo "START_KEEPS_MARKER"
+    grep -q 'disable --now' < <(declare -f stop_instance) || echo "STOP_LEAVES_UNITS_ENABLED"
+    grep -q '\.dr-mode' < <(declare -f stop_instance) || echo "STOP_WRITES_NO_MARKER"
+    grep -q 'rm -f.*\.dr-mode' < <(declare -f do_start) || echo "START_KEEPS_MARKER"
     CONFIG_DIR="$REHEARSE_CONFIG_DIR"
     require_root_owned_credentials_file() { [[ -f "$1" ]]; }
     # Last: a refusal exits the subshell, which is why shellcheck reads the
@@ -558,20 +558,20 @@ REHEARSE_OUT="$(
     if do_rehearse test 2>&1; then echo "REHEARSE_WITHOUT_CONFIG"; fi
 )" || true  # the refusal is the expected exit; its text is what is asserted
 rm -rf "$REHEARSE_CONFIG_DIR"
-echo "$REHEARSE_OUT" | grep -q "MISSING_FUNCTION" \
+grep -q "MISSING_FUNCTION" <<< "$REHEARSE_OUT" \
     && fail "rehearse: destroy_instance, do_destroy, do_rehearse and instance_state_exists must all exist"
-echo "$REHEARSE_OUT" | grep -q "DESTROY_NO_PROMPT" \
+grep -q "DESTROY_NO_PROMPT" <<< "$REHEARSE_OUT" \
     && fail "rehearse: do_destroy must still ask before removing an instance"
-echo "$REHEARSE_OUT" | grep -q "DESTROY_WORK_PROMPTS" \
+grep -q "DESTROY_WORK_PROMPTS" <<< "$REHEARSE_OUT" \
     && fail "rehearse: destroy_instance must not prompt"
-echo "$REHEARSE_OUT" | grep -q "REHEARSE_WITHOUT_CONFIG" \
+grep -q "REHEARSE_WITHOUT_CONFIG" <<< "$REHEARSE_OUT" \
     && fail "rehearse: ran without the three config files"
-echo "$REHEARSE_OUT" | grep -q 'prepare-config test uat --seed' \
+grep -q 'prepare-config test uat --seed' <<< "$REHEARSE_OUT" \
     || fail "rehearse: refusal must name prepare-config"
-echo "$REHEARSE_OUT" | grep -q 'test-uat.e2e.env' \
+grep -q 'test-uat.e2e.env' <<< "$REHEARSE_OUT" \
     || fail "rehearse: refusal must name the e2e credentials file"
 # A red run's instance costs a tenant's worth of memory if left running.
-echo "$REHEARSE_OUT" | grep -q "REPORT_LEAVES_UNITS_RUNNING" \
+grep -q "REPORT_LEAVES_UNITS_RUNNING" <<< "$REHEARSE_OUT" \
     && fail "rehearse: the failure path must stop the instance's units"
 # stop/start: a stopped instance is the .dr-mode state deploys already honour, and a
 # reboot must not undo an operator's stop.
@@ -579,13 +579,13 @@ for subcommand in stop start; do
     grep -q "^    $subcommand)" "$INSTANCE_SCRIPT" \
         || fail "stop/start: '$subcommand' missing from the dispatch"
 done
-echo "$REHEARSE_OUT" | grep -q "MISSING_STOP_START" \
+grep -q "MISSING_STOP_START" <<< "$REHEARSE_OUT" \
     && fail "stop/start: do_stop, do_start and stop_instance must all exist"
-echo "$REHEARSE_OUT" | grep -q "STOP_LEAVES_UNITS_ENABLED" \
+grep -q "STOP_LEAVES_UNITS_ENABLED" <<< "$REHEARSE_OUT" \
     && fail "stop: units must be disabled as well as stopped, or a reboot starts them"
-echo "$REHEARSE_OUT" | grep -q "STOP_WRITES_NO_MARKER" \
+grep -q "STOP_WRITES_NO_MARKER" <<< "$REHEARSE_OUT" \
     && fail "stop: must write .dr-mode so deploys keep the instance stopped"
-echo "$REHEARSE_OUT" | grep -q "START_KEEPS_MARKER" \
+grep -q "START_KEEPS_MARKER" <<< "$REHEARSE_OUT" \
     && fail "start: must remove .dr-mode"
 # The dev-box wrapper reports the host's status, not tee's.
 grep -q 'PIPESTATUS\[0\]' "$REPO_ROOT/scripts/ops/rehearse_instance.sh" \

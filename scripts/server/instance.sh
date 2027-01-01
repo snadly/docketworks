@@ -601,7 +601,7 @@ instance_state_exists() {
     local instance_user="$2"
     local db_name="$3"
     [[ -e "$instance_dir" ]] || id "$instance_user" &>/dev/null || \
-        sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname = '$db_name'" | grep -q 1
+        grep -q 1 < <(sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname = '$db_name'")
 }
 
 do_configure() {

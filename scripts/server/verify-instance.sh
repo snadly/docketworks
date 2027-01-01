@@ -439,7 +439,7 @@ redis_is_instances_own() {
         echo "  $INSTANCE_DIR/redis.conf is not mode 600 owned by $INSTANCE_USER" >&2
         return 1
     fi
-    if ! redis_reply "$mine" "" PING | grep -q NOAUTH; then
+    if ! grep -q NOAUTH < <(redis_reply "$mine" "" PING); then
         echo "  redis-$INSTANCE answered an unauthenticated PING" >&2
         return 1
     fi

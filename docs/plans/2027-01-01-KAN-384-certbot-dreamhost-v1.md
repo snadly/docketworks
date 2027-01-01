@@ -108,14 +108,22 @@ because the page is client-rendered. So the smoke test in step 1 is the proof, n
 
 - [x] Ticket: KAN-384 (Bug), linked to KAN-337.
 - [x] `apps/core/settings_metadata.py`: committed on `chore/snadly-repository`, PR #233.
-- [ ] Merge: the owner said to merge once this passes code review.
-- [ ] **`DNS-FLIP.md`** is not in this repo; it's on the box. If it has legacy `cmd=dns-*` curl
-  commands, I'll write v1 replacements for you to paste there. Recommendation: read it on the
-  box during step 1.
+- [ ] Merge: the owner said to merge once this passes code review. It's stacked on #233
+  (main's lockfile fails `npm audit`, which the sweep in #233 fixes), so #233 must merge
+  first. Then retarget to main.
+- [x] Review 1 (`/code-review high`): the auth hook refused a retried value, and cleanup
+  exited 1 on a failed zone lookup. Both fixed in `61e1f699` and verified live. The live
+  duplicate answer is `dns_record_already_exists`, not acme.sh's `duplicate`.
+- [ ] Review 1, pre-existing (owner's call): `server-setup.sh --dreamhost-key <KEY>` puts
+  the key in argv for the whole setup run, the same leak class as KAN-337.
+  Recommendation: have the flag read the key from stdin, in the KAN-337 follow-up with the
+  `instance.sh` renderers.
+- [x] `DNS-FLIP.md` (UAT `~/dr/`) used legacy calls for the A-record flip. The v1
+  replacement was tested on a throwaway A record and handed over as paste-ready text. An A
+  record takes `fields.ip`, not `fields.content`, and a flip takes 4–9 minutes, not 1.
 - [x] Step 1 (2027-01-01, UAT, live key). Add, a second value under the same name, remove,
   and remove-again all pass for `docketworks.site`. The zone walk for
   `smoke-test.morrissheetmetal.co.nz` finds `morrissheetmetal.co.nz`. A bogus key gets 401,
   the body is printed, and the hook exits 1. Writes and deletes land on each nameserver
   asynchronously.
-- [ ] A stale challenge value (`LSSW-…`) sits at `_acme-challenge.docketworks.site` from an
-  earlier renewal. It's harmless to validation; I'm removing it with the new cleanup hook.
+- [x] Stale challenge value `LSSW-…` removed with the new cleanup hook.

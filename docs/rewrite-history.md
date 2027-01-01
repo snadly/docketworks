@@ -2921,3 +2921,15 @@ fixture does.
 import-linter 2.18 refuses `exclude_type_checking_imports` on a layers contract, the
 option 2.13 ignored there. The option is gone: the layers gate refuses a TYPE_CHECKING-only
 import across layers, as it already did in practice.
+
+## 2027-01-01 — Certbot hooks speak DreamHost's v1 API (KAN-384)
+
+DreamHost switched off its legacy API on 2026-11-22, and legacy keys get 401 from the
+v1 API. The DNS-01 hooks now add and remove the challenge record through
+`/v1/dns/{zone}`, finding the zone by walking up from `CERTBOT_DOMAIN`, with a v1 key
+that has DNS Full Access. Each DreamHost nameserver picks a write up on its own,
+206–519 s apart in the 2027-01-01 measurement, so the auth hook polls ns1–ns3 until all
+three serve the value (30-minute ceiling) instead of sleeping a fixed 120 s. The key
+reaches curl on stdin, never in argv, which closes the certbot half of KAN-337; the
+`instance.sh` fixture renderers remain on the backlog.
+

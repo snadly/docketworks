@@ -12,7 +12,7 @@ These scripts provision and manage multiple isolated DocketWorks instances on a 
 
 | What                | Where to get it                                                           | Used for                             |
 | ------------------- | ------------------------------------------------------------------------- | ------------------------------------ |
-| Dreamhost API key   | panel.dreamhost.com → API → generate key with `dns-*` permissions         | Wildcard SSL cert (DNS-01 challenge) |
+| Dreamhost API key   | panel.dreamhost.com → API → a v1 key with DNS Full Access                 | Wildcard SSL cert (DNS-01 challenge) |
 | Google Maps API key | console.cloud.google.com/apis/credentials (enable Address Validation API) | Address validation                   |
 
 **Per instance (configured in `config/<name>.credentials.env`):**
@@ -299,6 +299,7 @@ gunicorn systemd service loads .env via EnvironmentFile=
 | `verify-instance.sh`                                | Verify the serving path; `--e2e` runs the E2E suite on a copy of the database (ADR 0064)             |
 | `certbot-dreamhost-auth.sh`                         | Certbot DNS-01 auth hook (adds TXT record via Dreamhost API)                                         |
 | `certbot-dreamhost-cleanup.sh`                      | Certbot DNS-01 cleanup hook (removes TXT record)                                                     |
+| `certbot-dreamhost-api.sh`                          | Sourced by both hooks: API key, zone lookup, DreamHost v1 DNS API requests                           |
 | `templates/credentials-instance.template`           | Template for per-instance credentials (Xero app, AI keys, backup GCP)                                |
 | `templates/env-instance.template`                   | Template for full .env file (mirrors .env.example's contract)                                        |
 | `templates/company-defaults.json.template`          | Seeded Company/CompanyDefaults bootstrap fixture (symlink to `apps/core/fixtures/company_defaults.json`) |

@@ -634,8 +634,6 @@ never a second stream.
   Xero client secret and the phone password into `sed -e` arguments, readable by any local
   user listing processes while provisioning runs. Render through one helper that reads
   values from stdin, for all three at once.
-  [KAN-337](https://docketworks.atlassian.net/browse/KAN-337) is the same defect in the
-  certbot DNS hooks — one ruling should cover both.
 - **Hours longer than an entry's time span are refused per write path, not per row.** The
   workshop endpoints refuse them; the cost-line grid can still raise `quantity` past the span.
   The fix is the same check in `CostLine.clean` for time lines, plus what the office grid

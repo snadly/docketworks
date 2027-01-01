@@ -76,7 +76,7 @@ USAGE="Usage: $0 [--dreamhost-key <KEY>]
   Re-run on a configured server:
     $0   (reads everything from files saved on first run)
 
-  --dreamhost-key:    panel.dreamhost.com → Home > API (grant dns-* permissions)
+  --dreamhost-key:    panel.dreamhost.com → API: a v1 key with DNS Full Access
   --cert-domain:      one cert per FQDN. Repeatable. Wildcards include the apex.
                       On a re-run with this flag, the supplied list REPLACES
                       the persisted list at $CERT_DOMAINS_FILE.
@@ -184,6 +184,7 @@ DEBIAN_FRONTEND=noninteractive apt install -y \
     build-essential libpq-dev pkg-config pandoc unzip \
     python3 \
     git \
+    bind9-dnsutils \
     rclone \
     ufw fail2ban \
     quota \
@@ -340,6 +341,7 @@ log_version "certbot" "$(certbot --version 2>&1)"
 HOOK_DIR="/opt/docketworks/certbot-hooks"
 log "Installing Dreamhost DNS hook scripts to $HOOK_DIR..."
 mkdir -p "$HOOK_DIR"
+cp "$SCRIPT_DIR/certbot-dreamhost-api.sh" "$HOOK_DIR/certbot-dreamhost-api.sh"
 cp "$SCRIPT_DIR/certbot-dreamhost-auth.sh" "$HOOK_DIR/auth.sh"
 cp "$SCRIPT_DIR/certbot-dreamhost-cleanup.sh" "$HOOK_DIR/cleanup.sh"
 chmod 700 "$HOOK_DIR"/*.sh
